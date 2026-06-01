@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3B82F6" />
+  <meta name="description" content="RadioScan — Analizador clínico de imágenes médicas con IA" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="RadioScan" />
+  <title>RadioScan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">+</span>
+      <span class="brand-name">RADIOSCAN</span>
+    </div>
+    <div class="nav-links">
+      <a href="#" class="nav-link" data-page="inicio" onclick="navigate('inicio')">
+        <span class="nav-icon">⌂</span> INICIO
+      </a>
+      <a href="#" class="nav-link" data-page="estudios" onclick="navigate('estudios')">
+        <span class="nav-icon">📋</span> MIS ESTUDIOS
+      </a>
+      <a href="#" class="nav-link" data-page="nuevo" onclick="navigate('nuevo')">
+        <span class="nav-icon">+</span> NUEVO ANÁLISIS
+      </a>
+      <a href="#" class="nav-link" data-page="pacientes" onclick="navigate('pacientes')">
+        <span class="nav-icon">👤</span> PACIENTES
+      </a>
+    </div>
+    <div class="nav-user">
+      <div class="avatar"></div>
+      <span>Dr. Usuario</span>
+    </div>
+  </nav>
+
+  <!-- ===== PAGES ===== -->
+
+  <!-- PAGE: INICIO -->
+  <div class="page active" id="page-inicio">
+    <div class="container">
+      <h1 class="page-title">NUEVO ANÁLISIS</h1>
+
+      <!-- Drop zone rápida -->
+      <div class="dropzone" id="dropzone-home" onclick="navigate('nuevo')">
+        <div class="dropzone-icon">⬆</div>
+        <p class="dropzone-main">Arrastra tu radiografía aquí</p>
+        <p class="dropzone-sub">o haz clic para seleccionar un archivo</p>
+        <p class="dropzone-formats">Formatos soportados: JPG, PNG, DICOM</p>
+      </div>
+
+      <h2 class="section-title">ESTUDIOS RECIENTES</h2>
+      <div class="cards-grid" id="grid-recientes"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: MIS ESTUDIOS -->
+  <div class="page" id="page-estudios">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">TODOS LOS ESTUDIOS</h1>
+        <button class="btn-pink" onclick="navigate('nuevo')">+ NUEVO ANÁLISIS</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-estudios" placeholder="Buscar por paciente, tipo de estudio o fecha..." oninput="filterEstudios(this.value)" />
+      </div>
+      <div class="cards-grid" id="grid-todos"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: NUEVO ANÁLISIS -->
+  <div class="page" id="page-nuevo">
+    <div class="container">
+      <h1 class="page-title">NUEVO ANÁLISIS</h1>
+      <div class="nuevo-layout">
+        <!-- Panel izquierdo: imagen -->
+        <div class="panel panel-upload">
+          <h3 class="panel-title">CARGAR IMAGEN</h3>
+          <div class="dropzone" id="dropzone-nuevo" ondragover="event.preventDefault()" ondrop="handleDrop(event)">
+            <div class="dropzone-icon" id="dz-icon">⬆</div>
+            <p class="dropzone-main" id="dz-main">Arrastra tu radiografía aquí</p>
+            <p class="dropzone-sub" id="dz-sub">o haz clic para seleccionar un archivo</p>
+            <p class="dropzone-formats" id="dz-formats">Formatos soportados: JPG, PNG, DICOM</p>
+            <img id="preview-img" style="display:none;max-width:100%;max-height:200px;margin-top:10px;border:2px solid #000;" />
+            <input type="file" id="file-input" accept="image/*" style="display:none" onchange="handleFileSelect(event)" />
+          </div>
+          <button class="btn-select-file" onclick="document.getElementById('file-input').click()">Seleccionar archivo</button>
+        </div>
+
+        <!-- Panel derecho: datos -->
+        <div class="panel panel-datos">
+          <h3 class="panel-title">DATOS DEL PACIENTE</h3>
+          <label class="field-label">NOMBRE COMPLETO</label>
+          <input type="text" class="field-input" id="f-nombre" placeholder="Ej: María González" />
+
+          <div class="field-row">
+            <div>
+              <label class="field-label">EDAD</label>
+              <input type="number" class="field-input" id="f-edad" placeholder="Ej: 35" />
+            </div>
+            <div>
+              <label class="field-label">SEXO</label>
+              <input type="text" class="field-input" id="f-sexo" placeholder="M/F/Otro" />
+            </div>
+          </div>
+
+          <label class="field-label">ID DEL PACIENTE</label>
+          <input type="text" class="field-input" id="f-id" placeholder="Ej: PAC-2026-0001" />
+
+          <label class="field-label">TIPO DE ESTUDIO</label>
+          <select class="field-input" id="f-tipo">
+            <option value="">Seleccionar tipo de estudio</option>
+            <option>Radiografía de Tórax</option>
+            <option>Radiografía de Mano</option>
+            <option>Radiografía de Columna</option>
+            <option>Radiografía de Cráneo</option>
+            <option>Tomografía</option>
+            <option>Resonancia Magnética</option>
+          </select>
+
+          <label class="field-label">NOTAS CLÍNICAS (OPCIONAL)</label>
+          <textarea class="field-input" id="f-notas" rows="3" placeholder="Ingrese cualquier información relevante sobre el caso..."></textarea>
+
+          <div class="btn-row">
+            <button class="btn-outline" onclick="navigate('inicio')">CANCELAR</button>
+            <button class="btn-pink" id="btn-analizar" onclick="analizarEstudio()">ANALIZAR</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: PACIENTES -->
+  <div class="page" id="page-pacientes">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">PACIENTES</h1>
+        <button class="btn-pink" onclick="showModal('modal-nuevo-paciente')">+ NUEVO PACIENTE</button>
+      </div>
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-pacientes" placeholder="Buscar paciente por nombre o ID..." oninput="filterPacientes(this.value)" />
+      </div>
+      <div class="cards-grid" id="grid-pacientes"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: RESULTADOS -->
+  <div class="page" id="page-resultados">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">RESULTADOS DEL ANÁLISIS</h1>
+        <button class="btn-outline" onclick="navigate('inicio')">VOLVER</button>
+      </div>
+      <div class="resultados-layout">
+        <!-- Reporte médico -->
+        <div class="reporte-card" id="reporte-card">
+          <div class="reporte-header">REPORTE MÉDICO</div>
+          <div class="reporte-meta" id="reporte-meta"></div>
+          <hr class="divider" />
+          <div class="reporte-section">
+            <h4>TIPO DE ESTUDIO</h4>
+            <p id="reporte-tipo"></p>
+          </div>
+          <hr class="divider" />
+          <div class="reporte-section">
+            <h4>HALLAZGOS <span class="badge-ia" id="badge-confianza"></span></h4>
+            <ul class="hallazgos-list" id="hallazgos-list"></ul>
+          </div>
+          <hr class="divider" />
+          <div class="reporte-section">
+            <h4>RECOMENDACIONES</h4>
+            <ul class="recs-list" id="recs-list"></ul>
+          </div>
+          <div class="aviso-ia">
+            <strong>IMPORTANTE:</strong> Este análisis fue generado por inteligencia artificial y debe ser revisado por un profesional médico calificado antes de tomar cualquier decisión clínica.
+          </div>
+          <div class="btn-row">
+            <button class="btn-green" onclick="descargarPDF()">⬇ DESCARGAR PDF</button>
+            <button class="btn-blue" onclick="compartirReporte()">↗ COMPARTIR</button>
+          </div>
+        </div>
+
+        <!-- Imagen analizada -->
+        <div class="imagen-card">
+          <h4 class="imagen-title">IMAGEN ANALIZADA</h4>
+          <div class="imagen-box">
+            <img id="resultado-img" src="" alt="Imagen analizada" />
+          </div>
+          <p class="imagen-caption">Imagen original sin anotaciones</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: HISTORIAL PACIENTE -->
+  <div class="page" id="page-historial">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title" id="historial-title">HISTORIAL</h1>
+        <button class="btn-outline" onclick="navigate('pacientes')">← VOLVER</button>
+      </div>
+      <div id="historial-info" class="historial-info-box"></div>
+      <div class="cards-grid" id="grid-historial"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Loading análisis IA -->
+  <div class="modal-overlay" id="modal-loading" style="display:none">
+    <div class="modal-box loading-box">
+      <div class="spinner"></div>
+      <h3>Analizando imagen con IA...</h3>
+      <p>Procesando patrones clínicos</p>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- MODAL: Nuevo paciente -->
+  <div class="modal-overlay" id="modal-nuevo-paciente" style="display:none" onclick="if(event.target===this)closeModal('modal-nuevo-paciente')">
+    <div class="modal-box">
+      <h3 class="modal-title">NUEVO PACIENTE</h3>
+      <label class="field-label">NOMBRE COMPLETO</label>
+      <input type="text" class="field-input" id="np-nombre" placeholder="Ej: María González" />
+      <div class="field-row">
+        <div>
+          <label class="field-label">EDAD</label>
+          <input type="number" class="field-input" id="np-edad" placeholder="35" />
+        </div>
+        <div>
+          <label class="field-label">SEXO</label>
+          <select class="field-input" id="np-sexo">
+            <option value="Femenino">Femenino</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-outline" onclick="closeModal('modal-nuevo-paciente')">CANCELAR</button>
+        <button class="btn-pink" onclick="agregarPaciente()">GUARDAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    // Registrar Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+          .then(reg => console.log('SW registrado:', reg.scope))
+          .catch(err => console.log('SW error:', err));
+      });
+    }
+  </script>
+</body>
+</html>
